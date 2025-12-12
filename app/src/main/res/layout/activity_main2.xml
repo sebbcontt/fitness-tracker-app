@@ -8,6 +8,20 @@
     tools:context=".MainActivity2"
     android:background="@color/backgroundColor" >
 
+
+    <TextView
+        android:id="@+id/welcome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Welcome"
+        android:textSize="30sp"
+        android:textColor="#FFFF"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
     <TextView
         android:id="@+id/emailDisplay"
         android:layout_width="match_parent"
@@ -15,9 +29,89 @@
         android:gravity="center"
         android:text=""
         android:textSize="30sp"
+        android:textColor="#FFFF"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="@+id/welcome"/>
+
+    <TextView
+        android:id="@+id/checkList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="My Daily Workout Checklist"
+        android:textSize="17sp"
+        android:textColor="#FFFF"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/emailDisplay"/>
+
+    <EditText
+        android:id="@+id/addTask"
+        android:layout_width="308dp"
+        android:layout_height="60dp"
+        android:layout_marginRight="10dp"
+        android:background="@drawable/addbtn_background"
+        android:backgroundTint="#1F293B"
+        android:ems="10"
+        android:hint="Add a new task..."
+        android:maxLength="25"
+        android:inputType="text"
+        android:text=""
+        android:textColor="#FFFFFF"
+        android:textColorHint="#adaaaa"
+        app:layout_constraintRight_toLeftOf="@+id/addButton"
+        app:layout_constraintTop_toBottomOf="@+id/checkList" />
+
+    <!-- Empty state message -->
+    <TextView
+        android:id="@+id/emptyMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No items"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/addTask"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp"/>
+
+    <!-- task counter -->
+    <TextView
+        android:id="@+id/taskCounter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1 task"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/addTask"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp"/>
+
+    <Button
+        android:id="@+id/addButton"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:text="+"
+        android:textSize="20dp"
+        android:textColor="#000000"
+        app:layout_constraintTop_toTopOf="@id/addTask"
+        app:layout_constraintBottom_toBottomOf="@id/addTask"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="16dp"
+        android:backgroundTint="#FFFFFF"
+        app:cornerRadius="12dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/taskCounter"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
