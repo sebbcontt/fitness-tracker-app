@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weekly_goal_options">
+        <item>1 workout per week</item>
+        <item>2 workouts per week</item>
+        <item>3 workouts per week</item>
+        <item>4 workouts per week</item>
+        <item>5 workouts per week</item>
+    </string-array>
+</resources>

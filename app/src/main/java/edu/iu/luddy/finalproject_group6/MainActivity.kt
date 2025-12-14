@@ -14,6 +14,9 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
+import com.google.android.material.snackbar.Snackbar
+import android.graphics.Color
+import android.view.View
 
 
 class MainActivity : AppCompatActivity() {
@@ -29,11 +32,12 @@ class MainActivity : AppCompatActivity() {
         val emailEditText: EditText = findViewById(R.id.email)
         val passwordEditText: EditText = findViewById(R.id.password)
         val enter: Button = findViewById(R.id.enter)
-        val errorMessage: TextView = findViewById(R.id.errorMessage)
 
         enter.setOnClickListener {
-            val email = emailEditText.text.toString()
-            val password = passwordEditText.text.toString()
+            val email = emailEditText.text.toString().trim()
+            val password = passwordEditText.text.toString().trim()
+
+            val rootLayout = findViewById<View>(R.id.main)
 
             if (email.isNotEmpty() && password.isNotEmpty()) {
                 auth.signInWithEmailAndPassword(email, password)
@@ -44,19 +48,30 @@ class MainActivity : AppCompatActivity() {
                             updateUI(user)
                         } else {
                             Log.w(TAG, "signInWithEmail:failure", task.exception)
-                            Toast.makeText(
-                                baseContext,
-                                "Authentication failed.",
-                                Toast.LENGTH_SHORT)
+
+                            Snackbar.make(
+                                rootLayout,
+                                "Email or password is incorrect",
+                                Snackbar.LENGTH_SHORT
+                            )
+                                .setBackgroundTint(Color.parseColor("#D32F2F"))
+                                .setTextColor(Color.WHITE)
                                 .show()
                             updateUI(null)
-                            errorMessage.text = "Authentication failed"
                         }
                     }
             } else {
-                errorMessage.text = "Please enter email and password."
+                Snackbar.make(
+                    rootLayout,
+                    "Please enter email and password",
+                    Snackbar.LENGTH_SHORT
+                )
+                    .setBackgroundTint(Color.parseColor("#FFA000")) // amber
+                    .setTextColor(Color.BLACK)
+                    .show()
             }
         }
+
     }
 
     private fun updateUI(user: FirebaseUser?) {

@@ -2,7 +2,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="#1F293B" />
+    <solid android:color="#FFE275" />
     <stroke android:height="60dp" android:color="#000000" />
 
     <corners android:radius="12dp" />

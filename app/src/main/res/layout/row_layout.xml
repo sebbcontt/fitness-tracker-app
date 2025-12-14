@@ -19,18 +19,15 @@
         android:focusableInTouchMode="false"/>
 
     <TextView
-        android:id="@+id/rootLayoutTextView"
+        android:id="@+id/taskText"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:text="tasks"
-        android:textColor="#FFFFFFFF"
+        android:text=""
         android:textSize="16sp"
         android:gravity="center_vertical"
         android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:background="@android:color/transparent" />
-
+        android:paddingEnd="12dp" />
 
     <ImageButton
         android:id="@+id/deleteButton"
@@ -41,4 +38,6 @@
         app:srcCompat="@drawable/trashcan"
         app:tint="@android:color/white"
         android:scaleType="centerInside"/>
+
+
 </LinearLayout>

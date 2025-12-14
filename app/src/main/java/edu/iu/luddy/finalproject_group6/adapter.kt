@@ -11,35 +11,34 @@ import androidx.recyclerview.widget.RecyclerView
 class TaskAdapter(
     private val items: MutableList<String>,
     private val checkedStates: MutableList<Boolean>,
-    private val onDelete: (Int) -> Unit
-) : RecyclerView.Adapter<TaskAdapter.VH>() {
+    private val onDelete: (Int) -> Unit,
+    private val onChecked: (Int) -> Unit
+) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
-    inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val text: TextView = itemView.findViewById(R.id.rootLayoutTextView)
-        val deleteBtn: ImageButton = itemView.findViewById(R.id.deleteButton)
-        val checkBox: CheckBox = itemView.findViewById(R.id.taskCheckBox)
+    inner class TaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val taskText: TextView = view.findViewById(R.id.taskText)
+        val checkBox: CheckBox = view.findViewById(R.id.taskCheckBox)
+        val deleteBtn: ImageButton = view.findViewById(R.id.deleteButton)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.row_layout, parent, false)
-        return VH(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.row_layout, parent, false)
+        return TaskViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        holder.text.text = items[position]
+    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
+        holder.taskText.text = items[position]
+
+        holder.checkBox.setOnCheckedChangeListener(null)
         holder.checkBox.isChecked = checkedStates[position]
 
-        // Update checked state when checkbox is toggled
         holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
             checkedStates[position] = isChecked
+            onChecked(position)
         }
 
-        // Delete task
         holder.deleteBtn.setOnClickListener {
-            items.removeAt(position)
-            checkedStates.removeAt(position)
-            notifyItemRemoved(position)
-            notifyItemRangeChanged(position, items.size - position)
             onDelete(position)
         }
     }

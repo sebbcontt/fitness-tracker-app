@@ -14,36 +14,35 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import android.content.Intent
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.appbar.MaterialToolbar
 
 
-
-
-
 class MainActivity2 : AppCompatActivity() {
 
-    private lateinit var prefs: SharedPreferences
     private lateinit var taskCounter: TextView
     private val items = mutableListOf<String>()
     private val checkedStates = mutableListOf<Boolean>()
     private lateinit var adapter: TaskAdapter
     private lateinit var clearAllButton: Button
-    private var lastDeletedItems: MutableList<String> = mutableListOf()
-    private var lastDeletedChecked: MutableList<Boolean> = mutableListOf()
+    private var completionDialogShown = false
 
+    private val auth = FirebaseAuth.getInstance()
+    private val db = FirebaseFirestore.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main2)
 
-        prefs = getSharedPreferences("todo_prefs", Context.MODE_PRIVATE)
         val toolbar = findViewById<MaterialToolbar>(R.id.topAppBar)
         setSupportActionBar(toolbar)
+
         val input = findViewById<EditText>(R.id.addTask)
         val addBtn = findViewById<Button>(R.id.addButton)
         val emptyMsg = findViewById<TextView>(R.id.emptyMessage)
@@ -52,159 +51,110 @@ class MainActivity2 : AppCompatActivity() {
         val rv = findViewById<RecyclerView>(R.id.recyclerView)
         rv.layoutManager = LinearLayoutManager(this)
 
-        // Load tasks and checkbox states
-        val loaded = loadItems()
-        items.clear()
-        items.addAll(loaded.first)
-        checkedStates.clear()
-        checkedStates.addAll(loaded.second)
+        loadFromFirestore { updateEmpty(emptyMsg) }
 
-        updateEmpty(emptyMsg)
-
-        adapter = TaskAdapter(items, checkedStates) { position ->
-            saveItems(items, checkedStates)
-            updateEmpty(emptyMsg)
-        }
+        adapter = TaskAdapter(
+            items,
+            checkedStates,
+            onDelete = { position ->
+                items.removeAt(position)
+                checkedStates.removeAt(position)
+                adapter.notifyItemRemoved(position)
+                saveToFirestore()
+            },
+            onChecked = { position ->
+                if (!checkedStates[position]) completionDialogShown = false
+                saveToFirestore()
+                checkAllCompleted()
+            }
+        )
 
         rv.adapter = adapter
 
-        // Add new task
         addBtn.setOnClickListener {
             val newItem = input.text.toString().trim()
-            if (items.size == 10) {
-                addBtn.isEnabled = false
-                Toast.makeText(this, "Reached max size of list", Toast.LENGTH_SHORT).show()
-            }
             if (newItem.isNotEmpty()) {
                 items.add(newItem)
-                checkedStates.add(false) // default unchecked
+                checkedStates.add(false)
                 adapter.notifyItemInserted(items.size - 1)
-                saveItems(items, checkedStates)
+                saveToFirestore()
                 input.text.clear()
                 updateEmpty(emptyMsg)
             } else {
                 Toast.makeText(this, "Please enter a task", Toast.LENGTH_SHORT).show()
             }
         }
+
         clearAllButton = findViewById(R.id.clearAllButton)
         clearAllButton.setOnClickListener {
-            if (items.isEmpty()) {
-                Toast.makeText(this, "No tasks to clear.", Toast.LENGTH_SHORT).show()
-            } else {
-                AlertDialog.Builder(this)
-                    .setTitle("Clear all tasks?")
-                    .setMessage("This will remove everything from your checklist.")
-                    .setPositiveButton("Clear") { _, _ ->
-                        lastDeletedItems = items.toMutableList()
-                        lastDeletedChecked = checkedStates.toMutableList()
-
-                        items.clear()
-                        checkedStates.clear()
-                        adapter.notifyDataSetChanged()
-                        saveItems(items, checkedStates)
-
-                        Snackbar.make(
-                            findViewById(R.id.main),
-                            "All tasks deleted",
-                            Snackbar.LENGTH_LONG
-                        ).setAction("UNDO") {
-                            items.addAll(lastDeletedItems)
-                            checkedStates.addAll(lastDeletedChecked)
-                            adapter.notifyDataSetChanged()
-                            saveItems(items, checkedStates)
-                        }.show()
-                    }
-                    .setNegativeButton("Cancel", null)
-                    .show()
-            }
+            items.clear()
+            checkedStates.clear()
+            adapter.notifyDataSetChanged()
+            saveToFirestore()
+            updateEmpty(emptyMsg)
         }
-
     }
 
-    // Shows or hides the empty message and task counter
+    // ---------------- FIRESTORE ----------------
+
+    private fun saveToFirestore() {
+        val user = auth.currentUser ?: return
+
+        val data = hashMapOf(
+            "items" to items,
+            "checkedStates" to checkedStates
+        )
+
+        db.collection(user.uid)
+            .document("tasks")
+            .set(data)
+    }
+
+    private fun loadFromFirestore(onLoaded: () -> Unit) {
+        val user = auth.currentUser ?: return
+
+        db.collection(user.uid)
+            .document("tasks")
+            .get()
+            .addOnSuccessListener { doc ->
+                items.clear()
+                checkedStates.clear()
+
+                if (doc.exists()) {
+                    val loadedItems = doc.get("items") as? List<String> ?: emptyList()
+                    val loadedChecks = doc.get("checkedStates") as? List<Boolean> ?: emptyList()
+
+                    items.addAll(loadedItems)
+                    checkedStates.addAll(loadedChecks)
+                }
+
+                adapter?.notifyDataSetChanged()
+                onLoaded()
+            }
+    }
+
+    // ---------------- UI ----------------
+
     private fun updateEmpty(emptyMsg: TextView) {
-        emptyMsg.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
-        taskCounter.visibility = if (items.isNotEmpty()) android.view.View.VISIBLE else android.view.View.GONE
-        taskCounter.text =
-            if (items.size == 1) "${items.size} task" else "${items.size} tasks"
+        emptyMsg.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        taskCounter.visibility = if (items.isNotEmpty()) View.VISIBLE else View.GONE
+        taskCounter.text = "${items.size} task${if (items.size == 1) "" else "s"}"
     }
 
-    // Save tasks and checked states
-    private fun saveItems(items: List<String>, checkedStates: List<Boolean>) {
-        //Save locally
-        val prefs = getSharedPreferences("todo_prefs", Context.MODE_PRIVATE)
-        val itemsCsv = items.joinToString("|||")
-        val checkedCsv = checkedStates.joinToString("|||") { it.toString() }
+    private fun checkAllCompleted() {
+        if (
+            items.isNotEmpty() &&
+            checkedStates.size == items.size &&
+            checkedStates.all { it } &&
+            !completionDialogShown
+        ) {
+            completionDialogShown = true
 
-        prefs.edit()
-            .putString("items_csv", itemsCsv)
-            .putString("checked_csv", checkedCsv)
-            .apply()
-
-        //Save to Firestore
-        val user = FirebaseAuth.getInstance().currentUser
-        if (user != null) {
-            val db = FirebaseFirestore.getInstance()
-
-            val data = hashMapOf(
-                "items" to items,
-                "checkedStates" to checkedStates
-            )
-
-            db.collection("users")
-                .document(user.uid)
-                .set(data)
-                .addOnSuccessListener {
-                }
-                .addOnFailureListener { e ->
-                }
+            AlertDialog.Builder(this)
+                .setTitle("Congratulations!")
+                .setMessage("You've completed all your workouts!")
+                .setPositiveButton("Awesome", null)
+                .show()
         }
     }
-
-
-    // Load tasks and checked states
-    private fun loadItems(): Pair<MutableList<String>, MutableList<Boolean>> {
-        val prefs = getSharedPreferences("todo_prefs", Context.MODE_PRIVATE)
-        val itemsCsv = prefs.getString("items_csv", "") ?: ""
-        val checkedCsv = prefs.getString("checked_csv", "") ?: ""
-
-        val itemsList = if (itemsCsv.isBlank()) mutableListOf() else itemsCsv.split("|||").toMutableList()
-        val checkedList = if (checkedCsv.isBlank()) MutableList(itemsList.size) { false }
-        else checkedCsv.split("|||").map { it.toBoolean() }.toMutableList()
-
-        while (checkedList.size < itemsList.size) checkedList.add(false)
-
-        return Pair(itemsList, checkedList)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        return true
-    }
-
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.menu_suggestions -> {
-                startActivity(Intent(this, WorkoutSuggestionsActivity::class.java))
-                true
-            }
-            R.id.menu_settings -> {
-                startActivity(Intent(this, SettingsActivity::class.java))
-                true
-            }
-            R.id.menu_about -> {
-                startActivity(Intent(this, AboutActivity::class.java))
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
-    }
-    override fun onPause() {
-        super.onPause()
-        saveItems(items, checkedStates)
-    }
-
-
-
 }
