@@ -32,7 +32,7 @@
                 android:textStyle="bold"
                 android:textSize="22sp" />
 
-            <!-- Card 1 -->
+            <!-- Card 1 (Full body) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -52,7 +52,57 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Full body 15-minute circuit: squats, push-ups, lunges, planks, and jumping jacks. 45 seconds on, 15 seconds off."
+                    android:text="Full body 15-minute circuit:\n  - Squats\n  - Push-ups\n  - Lunges\n  - Planks\n  - Jumping jacks"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Card 2 (Leg Focused) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tasks_background">
+
+                <ImageView
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:src="@drawable/ic_launcher_foreground"
+                    android:contentDescription="Full body workout" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Legs Focused 45-minute circuit: \n  - Squats (45 reps, 2 sets)\n  - Leg press (20 reps, 3 sets)\n  - Lunges(25 reps, 3 sets)\n  - Hip thrusts(15 reps 4 sets)."
+                    android:textSize="14sp" />
+
+
+            </LinearLayout>
+
+            <!-- Card 3 (Core Focused) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tasks_background">
+
+                <ImageView
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:src="@drawable/ic_launcher_foreground"
+                    android:contentDescription="Full body workout" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Core Focused 30-minute circuit\n  - Sit ups (30 reps)\n  - Crunches (50 reps)\n  - Russion twists(30 reps)\n  - Plank (1 min)."
                     android:textSize="14sp" />
             </LinearLayout>
 

@@ -183,7 +183,7 @@ class MainActivity2 : AppCompatActivity() {
         taskCounter.text = "${items.size} task${if (items.size == 1) "" else "s"}"
     }
 
-    //Congratulations if all tasks for the day have been completed
+    //Dialog: Congratulations if all tasks for the day have been completed
     private fun checkAllCompleted() {
         if (items.isNotEmpty() &&
             checkedStates.all { it } &&
@@ -220,6 +220,19 @@ class MainActivity2 : AppCompatActivity() {
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    //Displays user's weekly workout goal
+    private fun loadGoalPreview() {
+        val goalPreview = findViewById<TextView>(R.id.workoutGoal)
+        val prefs = getSharedPreferences("user_settings", MODE_PRIVATE)
+        val savedGoal = prefs.getString("weekly_goal", "3 workouts per week")
+        goalPreview.text = "You’re aiming for $savedGoal."
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadGoalPreview()
     }
 }
 

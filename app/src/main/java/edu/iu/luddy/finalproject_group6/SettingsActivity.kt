@@ -11,12 +11,8 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-
 
 class SettingsActivity : AppCompatActivity() {
-
     private lateinit var prefs: SharedPreferences
     private lateinit var goalSpinner: Spinner
     private lateinit var goalPreview: TextView
@@ -24,20 +20,17 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
-
         val toolbar = findViewById<MaterialToolbar>(R.id.settingsToolbar)
         setSupportActionBar(toolbar)
 
-
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = "Settings"
-
 
         prefs = getSharedPreferences("settings_prefs", Context.MODE_PRIVATE)
         goalSpinner = findViewById(R.id.goalSpinner)
         goalPreview = findViewById(R.id.goalPreview)
 
-        // Spinner setup
+        //Spinner setup
         ArrayAdapter.createFromResource(
             this,
             R.array.weekly_goal_options,
@@ -75,11 +68,16 @@ class SettingsActivity : AppCompatActivity() {
     private fun updatePreview(index: Int) {
         val selectedText = goalSpinner.selectedItem?.toString() ?: "3 workouts per week"
         goalPreview.text = "You’re aiming for $selectedText."
+
+        val prefs = getSharedPreferences("user_settings", MODE_PRIVATE)
+        prefs.edit()
+            .putString("weekly_goal", selectedText)
+            .apply()
     }
 
+    //Lifecycle + persistence
     override fun onPause() {
         super.onPause()
-        // lifecycle + persistence
         prefs.edit()
             .putInt("goal_index", goalSpinner.selectedItemPosition)
             .apply()
