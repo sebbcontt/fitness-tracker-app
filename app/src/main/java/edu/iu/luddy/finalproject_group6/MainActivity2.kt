@@ -1,8 +1,10 @@
 package edu.iu.luddy.finalproject_group6
 
-import android.content.Context
-import android.content.SharedPreferences
+import android.content.Intent
+import android.widget.RadioGroup
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -13,24 +15,19 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import android.content.Intent
-import android.util.Log
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.appbar.MaterialToolbar
 
 
 class MainActivity2 : AppCompatActivity() {
-
     private lateinit var taskCounter: TextView
     private val items = mutableListOf<String>()
     private val checkedStates = mutableListOf<Boolean>()
+    private val taskIds = mutableListOf<String>()
     private lateinit var adapter: TaskAdapter
-    private lateinit var clearAllButton: Button
     private var completionDialogShown = false
+    private var selectedDay = "Monday"
 
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
@@ -40,6 +37,7 @@ class MainActivity2 : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main2)
 
+        //Toolbar
         val toolbar = findViewById<MaterialToolbar>(R.id.topAppBar)
         setSupportActionBar(toolbar)
 
@@ -51,105 +49,147 @@ class MainActivity2 : AppCompatActivity() {
         val rv = findViewById<RecyclerView>(R.id.recyclerView)
         rv.layoutManager = LinearLayoutManager(this)
 
-        loadFromFirestore { updateEmpty(emptyMsg) }
-
+        //Adapter
         adapter = TaskAdapter(
             items,
             checkedStates,
+            taskIds,
             onDelete = { position ->
-                items.removeAt(position)
-                checkedStates.removeAt(position)
-                adapter.notifyItemRemoved(position)
-                saveToFirestore()
+                deleteTask(position)
             },
             onChecked = { position ->
+                updateTaskChecked(position)
                 if (!checkedStates[position]) completionDialogShown = false
-                saveToFirestore()
                 checkAllCompleted()
             }
         )
-
         rv.adapter = adapter
 
+        //Add task
         addBtn.setOnClickListener {
             val newItem = input.text.toString().trim()
             if (newItem.isNotEmpty()) {
-                items.add(newItem)
-                checkedStates.add(false)
-                adapter.notifyItemInserted(items.size - 1)
-                saveToFirestore()
+                addTaskToFirestore(newItem, selectedDay)
                 input.text.clear()
-                updateEmpty(emptyMsg)
             } else {
                 Toast.makeText(this, "Please enter a task", Toast.LENGTH_SHORT).show()
             }
         }
 
-        clearAllButton = findViewById(R.id.clearAllButton)
-        clearAllButton.setOnClickListener {
-            items.clear()
-            checkedStates.clear()
-            adapter.notifyDataSetChanged()
-            saveToFirestore()
-            updateEmpty(emptyMsg)
-        }
-    }
-
-    // ---------------- FIRESTORE ----------------
-
-    private fun saveToFirestore() {
-        val user = auth.currentUser ?: return
-
-        val data = hashMapOf(
-            "items" to items,
-            "checkedStates" to checkedStates
-        )
-
-        db.collection(user.uid)
-            .document("tasks")
-            .set(data)
-    }
-
-    private fun loadFromFirestore(onLoaded: () -> Unit) {
-        val user = auth.currentUser ?: return
-
-        db.collection(user.uid)
-            .document("tasks")
-            .get()
-            .addOnSuccessListener { doc ->
-                items.clear()
-                checkedStates.clear()
-
-                if (doc.exists()) {
-                    val loadedItems = doc.get("items") as? List<String> ?: emptyList()
-                    val loadedChecks = doc.get("checkedStates") as? List<Boolean> ?: emptyList()
-
-                    items.addAll(loadedItems)
-                    checkedStates.addAll(loadedChecks)
+        //Displays user's name
+        val nameDisplay = findViewById<TextView>(R.id.nameDisplay)
+        auth.currentUser?.let { user ->
+            db.collection("users")
+                .document(user.uid)
+                .get()
+                .addOnSuccessListener { doc ->
+                    doc.getString("firstName")?.let {
+                        nameDisplay.text = it
+                    }
                 }
+        }
 
-                adapter?.notifyDataSetChanged()
-                onLoaded()
+        //Radio Button for day selection
+        val radioGroup = findViewById<RadioGroup>(R.id.dayRadioGroup)
+        radioGroup.setOnCheckedChangeListener { _, checkedId ->
+            selectedDay = when (checkedId) {
+                R.id.radioMon -> "Monday"
+                R.id.radioTue -> "Tuesday"
+                R.id.radioWed -> "Wednesday"
+                R.id.radioThu -> "Thursday"
+                R.id.radioFri -> "Friday"
+                R.id.radioSat -> "Saturday"
+                R.id.radioSun -> "Sunday"
+                else -> "Monday"
+            }
+            loadWorkoutsForDay(selectedDay)
+        }
+        //Loads default day (Monday)
+        loadWorkoutsForDay(selectedDay)
+    }
+
+    //Adds new tasks to Firebase
+    private fun addTaskToFirestore(text: String, day: String) {
+        val user = auth.currentUser ?: return
+        val task = hashMapOf(
+            "text" to text,
+            "checked" to false,
+            "day" to day
+        )
+        db.collection("users")
+            .document(user.uid)
+            .collection("tasks")
+            .add(task)
+            .addOnSuccessListener {
+                loadWorkoutsForDay(day)
             }
     }
 
-    // ---------------- UI ----------------
+    //Loads workouts for specific day
+    private fun loadWorkoutsForDay(day: String) {
+        val user = auth.currentUser ?: return
+        items.clear()
+        checkedStates.clear()
+        taskIds.clear()
+        adapter.notifyDataSetChanged()
 
+        db.collection("users")
+            .document(user.uid)
+            .collection("tasks")
+            .whereEqualTo("day", day)
+            .get()
+            .addOnSuccessListener { documents ->
+                for (doc in documents) {
+                    taskIds.add(doc.id)
+                    items.add(doc.getString("text") ?: "")
+                    checkedStates.add(doc.getBoolean("checked") ?: false)
+                }
+                adapter.notifyDataSetChanged()
+                updateEmpty(findViewById(R.id.emptyMessage))
+            }
+    }
+
+    private fun updateTaskChecked(position: Int) {
+        val user = auth.currentUser ?: return
+        db.collection("users")
+            .document(user.uid)
+            .collection("tasks")
+            .document(taskIds[position])
+            .update("checked", checkedStates[position])
+    }
+
+    //Deletes task from Firebase
+    private fun deleteTask(position: Int) {
+        val user = auth.currentUser ?: return
+
+        db.collection("users")
+            .document(user.uid)
+            .collection("tasks")
+            .document(taskIds[position])
+            .delete()
+            .addOnSuccessListener {
+                items.removeAt(position)
+                checkedStates.removeAt(position)
+                taskIds.removeAt(position)
+                adapter.notifyItemRemoved(position)
+                updateEmpty(findViewById(R.id.emptyMessage))
+            }
+    }
+
+    //Displays or hides empty message
     private fun updateEmpty(emptyMsg: TextView) {
         emptyMsg.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         taskCounter.visibility = if (items.isNotEmpty()) View.VISIBLE else View.GONE
         taskCounter.text = "${items.size} task${if (items.size == 1) "" else "s"}"
     }
 
+    //Congratulations if all tasks for the day have been completed
     private fun checkAllCompleted() {
-        if (
-            items.isNotEmpty() &&
-            checkedStates.size == items.size &&
+        if (items.isNotEmpty() &&
             checkedStates.all { it } &&
             !completionDialogShown
         ) {
             completionDialogShown = true
-
             AlertDialog.Builder(this)
                 .setTitle("Congratulations!")
                 .setMessage("You've completed all your workouts!")
@@ -157,4 +197,29 @@ class MainActivity2 : AppCompatActivity() {
                 .show()
         }
     }
+
+    //Toolbar
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_suggestions -> {
+                startActivity(Intent(this, WorkoutSuggestionsActivity::class.java))
+                true
+            }
+            R.id.menu_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            }
+            R.id.menu_about -> {
+                startActivity(Intent(this, AboutActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
 }
+

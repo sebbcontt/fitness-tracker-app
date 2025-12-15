@@ -55,33 +55,27 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <TextView
-        android:id="@+id/name"
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/logOut"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="What is your name?"
+        android:text="Log Out"
+        android:textColor="@android:color/black"
+        app:backgroundTint="#FFE275"
+        app:cornerRadius="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/goalPreview"/>
+        app:layout_constraintTop_toBottomOf="@id/goalPreview"
+        android:layout_marginTop="16dp"/>
 
-    <EditText
-        android:id="@+id/changeName"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:hint="Email"
+    <ImageView
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:foregroundGravity="center"
+        android:src="@drawable/woman_running"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/name"/>
-
-    <TextView
-        android:id="@+id/savedName"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
-        android:text="Saved Name: "
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/changeName"/>
+        android:layout_marginBottom="16dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

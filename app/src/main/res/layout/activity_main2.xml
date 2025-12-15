@@ -8,7 +8,6 @@
     tools:context=".MainActivity2"
     android:background="#FBF1B3" >
 
-
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/topAppBar"
         android:layout_width="0dp"
@@ -28,19 +27,16 @@
         android:text="Welcome"
         android:textSize="30sp"
         android:paddingTop="12dp"
-        android:paddingBottom="12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topAppBar"/>
 
     <TextView
-        android:id="@+id/emailDisplay"
+        android:id="@+id/nameDisplay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text=""
         android:textSize="30sp"
-        android:textColor="#FFFF"
-        android:paddingTop="12dp"
         android:paddingBottom="12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/welcome"/>
@@ -51,11 +47,23 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="My Daily Workout Checklist"
-        android:textSize="17sp"
+        android:textSize="20sp"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/emailDisplay"/>
+        app:layout_constraintTop_toBottomOf="@+id/nameDisplay"/>
+
+    <TextView
+        android:id="@+id/emptyMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No items"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/checkList"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp"/>
 
     <EditText
         android:id="@+id/addTask"
@@ -66,26 +74,11 @@
         android:backgroundTint="#FFE275"
         android:ems="10"
         android:hint="Add a new task..."
-        android:maxLength="25"
         android:inputType="text"
         android:text=""
-        app:layout_constraintRight_toLeftOf="@+id/addButton"
-        app:layout_constraintTop_toBottomOf="@+id/checkList" />
+        app:layout_constraintTop_toBottomOf="@id/emptyMessage"
+        app:layout_constraintRight_toLeftOf="@+id/addButton" />
 
-    <!-- Empty state message -->
-    <TextView
-        android:id="@+id/emptyMessage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="No items"
-        android:textSize="16sp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/addTask"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="12dp"/>
-
-    <!-- task counter -->
     <TextView
         android:id="@+id/taskCounter"
         android:layout_width="wrap_content"
@@ -112,22 +105,63 @@
         android:backgroundTint="#FFFFFF"
         app:cornerRadius="12dp" />
 
-
-    <Button
-        android:id="@+id/clearAllButton"
+    <RadioGroup
+        android:id="@+id/dayRadioGroup"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Clear All"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintTop_toBottomOf="@id/taskCounter"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@+id/taskCounter"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <RadioButton
+            android:id="@+id/radioMon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mon"/>
+
+        <RadioButton
+            android:id="@+id/radioTue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tue"/>
+
+        <RadioButton
+            android:id="@+id/radioWed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Wed"/>
+
+        <RadioButton
+            android:id="@+id/radioThu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Thu"/>
+
+        <RadioButton
+            android:id="@+id/radioFri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fri"/>
+
+        <RadioButton
+            android:id="@+id/radioSat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sat"/>
+
+        <RadioButton
+            android:id="@+id/radioSun"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sun"/>
+    </RadioGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/taskCounter"
+        app:layout_constraintTop_toBottomOf="@+id/dayRadioGroup"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

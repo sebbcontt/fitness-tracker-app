@@ -11,10 +11,10 @@ import androidx.recyclerview.widget.RecyclerView
 class TaskAdapter(
     private val items: MutableList<String>,
     private val checkedStates: MutableList<Boolean>,
+    private val taskIds: MutableList<String>,
     private val onDelete: (Int) -> Unit,
     private val onChecked: (Int) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
-
     inner class TaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val taskText: TextView = view.findViewById(R.id.taskText)
         val checkBox: CheckBox = view.findViewById(R.id.taskCheckBox)
@@ -29,19 +29,25 @@ class TaskAdapter(
 
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         holder.taskText.text = items[position]
-
         holder.checkBox.setOnCheckedChangeListener(null)
         holder.checkBox.isChecked = checkedStates[position]
 
+        //Checkbox
         holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
-            checkedStates[position] = isChecked
-            onChecked(position)
+            val pos = holder.bindingAdapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                checkedStates[pos] = isChecked
+                onChecked(pos)
+            }
         }
 
+        //Delete task button
         holder.deleteBtn.setOnClickListener {
-            onDelete(position)
+            val pos = holder.bindingAdapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                onDelete(pos)
+            }
         }
     }
-
     override fun getItemCount(): Int = items.size
 }

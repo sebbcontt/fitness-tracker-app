@@ -50,6 +50,17 @@
                 android:text="FitHealth is a simple fitness companion app that lets you log daily workouts, track what you’ve already done, and get quick workout ideas when you’re stuck. Your tasks are tied to your Firebase account so you can log back in and see your checklist again."
                 android:textSize="16sp" />
 
+            <ImageView
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:foregroundGravity="center"
+                android:src="@drawable/woman_running"
+                android:layout_gravity="center"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginBottom="16dp" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
